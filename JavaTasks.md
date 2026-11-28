@@ -88,7 +88,7 @@ Reverse the whole array, then reverse the first `k` elements, then the rest. Use
 
 ## Checkpoint 2 – Unit Tests (§4)
 
-**Rules:** a Gradle project with JUnit 5. From now on, **every task has tests**.
+**Rules:** a Gradle project with JUnit 6. From now on, **every task has tests**.
 
 ### Tasks
 

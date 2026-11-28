@@ -49,7 +49,7 @@ Recruiters remember projects with a real reason behind them. Make the story your
 | Auth | Spring Security, BCrypt, JWT | §19 |
 | Email (later) | Spring Mail + Thymeleaf templates, **Mailpit** for local testing | – |
 | Docs | springdoc-openapi (Swagger UI) | §18.7 |
-| Tests | JUnit 5, Mockito, AssertJ, MockMvc, Testcontainers, WireMock | §4, §20 |
+| Tests | JUnit 6, Mockito, AssertJ, MockMvc, Testcontainers, WireMock | §4, §20 |
 | Build | Gradle | §4.2 |
 | Runtime | Docker + Docker Compose | §22 |
 | CI | GitHub Actions | §27.3 |

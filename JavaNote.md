@@ -33,7 +33,7 @@
 1. [Environment: JDK and IntelliJ](#1-environment-jdk-and-intellij)
 2. [Courses and Books](#2-courses-and-books)
 3. [Java Basics](#3-java-basics)
-4. [Exercises + Unit Tests (Gradle, JUnit 5)](#4-exercises--unit-tests-gradle-junit-5)
+4. [Exercises + Unit Tests (Gradle, JUnit 6)](#4-exercises--unit-tests-gradle-junit-6)
 5. [Object-Oriented Programming (OOP)](#5-object-oriented-programming-oop)
 6. [Collections and Generics](#6-collections-and-generics)
 7. [Functional Java: Lambdas and the Stream API](#7-functional-java-lambdas-and-the-stream-api)
@@ -340,7 +340,7 @@ An array has a **fixed size**. Going out of bounds throws `ArrayIndexOutOfBounds
 
 ---
 
-## 4. Exercises + Unit Tests (Gradle, JUnit 5)
+## 4. Exercises + Unit Tests (Gradle, JUnit 6)
 
 > 📘 **Theory first:** [T5 Version Control](theory.md#t5-version-control) · [T6 Build Tools and Dependencies](theory.md#t6-build-tools-and-dependencies) · [T7 Testing Theory](theory.md#t7-testing-theory) — what a build tool and a dependency are, and why we test. Start using Git now (`git init`), not only at §14.
 
@@ -351,9 +351,11 @@ An array has a **fixed size**. Going out of bounds throws `ArrayIndexOutOfBounds
 
 Instruction: write every exercise as a function (parameterized where it makes sense) with a `return` statement or `println`.
 
-### 4.2 Gradle and JUnit 5: Setup
+### 4.2 Gradle and JUnit 6: Setup
 - **Gradle** is a build tool: it compiles, runs, downloads libraries and runs tests.
-- **JUnit** is a library for writing unit tests.
+- **JUnit** is a library for writing unit tests. **JUnit 6** (since September 2025) is the current version and needs **Java 17+**.
+
+> **JUnit 5 vs 6:** the API you write tests with is called **Jupiter**, and it's the same in both (`@Test`, `assertEquals`, `org.junit.jupiter.api...`). Tutorials and courses for JUnit 5 still apply. What changed in 6: one version number for every JUnit part (JUnit 5 mixed Platform 1.x with Jupiter 5.x), Java 17 as the minimum, old deprecated APIs removed, and JUnit 4 support ("Vintage") deprecated. Many company projects still use JUnit 5, so in interviews "JUnit 5" and "JUnit 6" mean practically the same thing.
 
 If there's no `build.gradle` in the root directory, create a new project in IntelliJ: *New Project → Build system: Gradle*.
 
@@ -368,14 +370,17 @@ repositories {
 }
 
 dependencies {
-    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.0'
+    testImplementation platform('org.junit:junit-bom:6.1.3')   // BOM: sets one version for all JUnit parts
+    testImplementation 'org.junit.jupiter:junit-jupiter'        // no version here: the BOM provides it
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
 test {
-    useJUnitPlatform()   // without this, Gradle won't run JUnit 5 tests!
+    useJUnitPlatform()   // without this, Gradle won't run JUnit tests!
 }
 ```
+
+**BOM (Bill of Materials):** a list of library versions that are known to work together. You import it once with `platform(...)`, then leave the version off each JUnit dependency. To upgrade JUnit later, you change one number. Check the newest version on <https://central.sonatype.com/artifact/org.junit/junit-bom>.
 
 Directory layout:
 ```
@@ -470,14 +475,14 @@ class AlgorithmsTest {
 }
 ```
 
-**Key JUnit 5 assertions:** `assertEquals`, `assertNotEquals`, `assertTrue`, `assertFalse`, `assertNull`, `assertArrayEquals`, `assertThrows(Exception.class, () -> ...)`.
+**Key JUnit assertions:** `assertEquals`, `assertNotEquals`, `assertTrue`, `assertFalse`, `assertNull`, `assertArrayEquals`, `assertThrows(Exception.class, () -> ...)`.
 
 **Good testing practices:**
 - The test name says what is being checked: `shouldReturnZeroForEmptyArray`.
 - Follow **Given / When / Then** (Arrange / Act / Assert).
 - Test **edge cases**: 0, negative numbers, empty array, `null`, a single element.
 
-More: <https://www.baeldung.com/junit-5> (section 5.1).
+More: <https://www.baeldung.com/junit-5> (section 5.1; written for JUnit 5 but the same for 6) · official guide: <https://docs.junit.org/current/user-guide/>.
 
 ### 4.4 Harder Exercises: Solution Sketches
 ```java
@@ -1863,7 +1868,7 @@ public class SecurityConfig {
 
 > 📘 **Theory first:** [T7 Testing Theory](theory.md#t7-testing-theory) — re-read the test doubles part (stub, fake, mock, spy).
 
-In most companies, **JUnit 5 + Mockito + AssertJ** is the standard (Spock is less common). All of them come with `spring-boot-starter-test`.
+In most companies, **JUnit + Mockito + AssertJ** is the standard (Spock is less common). All of them come with `spring-boot-starter-test`, which picks the JUnit version for you: **JUnit 6 in Spring Boot 4**, JUnit 5 in Spring Boot 3. Don't add your own JUnit version to a Spring Boot project.
 
 ### 20.1 Unit Tests with Mockito
 A **mock** is a fake object whose behavior you define, so you test one class in isolation.
@@ -1999,7 +2004,7 @@ Many companies use **Maven** instead of Gradle, so you should be able to read a 
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
-            <version>5.10.0</version>
+            <version>6.1.3</version>
             <scope>test</scope>
         </dependency>
     </dependencies>
@@ -2680,7 +2685,7 @@ Added suggestions:
 - JDK: <https://adoptium.net/>, <https://aws.amazon.com/corretto/>
 - IntelliJ: <https://www.jetbrains.com/idea/download/>
 - Course: <https://www.udemy.com/course/java-tutorial/>
-- JUnit 5: <https://www.baeldung.com/junit-5>
+- JUnit: <https://docs.junit.org/current/user-guide/> (official), <https://www.baeldung.com/junit-5> (tutorial, also valid for JUnit 6)
 - Practice: <https://www.w3resource.com/java-exercises/basic/index.php>, <https://www.w3schools.com/java/exercise.asp?filename=exercise_syntax1>
 - Exercises (Google Docs): [easier](https://docs.google.com/document/d/1X642l0MiKHE8wHTnEHfYTxvY_405kAjPctv-J9wLWTE/edit?usp=sharing), [harder](https://docs.google.com/document/d/14-WMrjo4TkjV5UWlw1cKRxSKd86Gi7btPz0iayIYTqA/edit?usp=sharing), [OOP](https://docs.google.com/document/d/1TJAA-X-bzFaM44GLtJ0AIdtXL5Y1CrO6Af2gkbrOQZ4/edit?usp=sharing), [HTTP](https://docs.google.com/document/d/1jVWc10_ouny_u8ArmnElAP6feGMwEtzCGeXTxVLLeMQ/edit)
 
@@ -2707,7 +2712,7 @@ Added suggestions:
 - [ ] Loops, `switch`, `break`/`continue`
 - [ ] 1D and 2D arrays, copying
 - [ ] Easier exercises written as functions
-- [ ] Gradle project + JUnit 5
+- [ ] Gradle project + JUnit 6
 - [ ] Tests: bubble sort, decimal→binary, palindrome, reversing an array
 - [ ] Tests: Fibonacci, GCD, Caesar cipher, factorial, contains, reversing a number, power
 

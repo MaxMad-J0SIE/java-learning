@@ -123,7 +123,7 @@
 
 - **Build tool:** automates compiling, testing, packaging and dependency downloads (Gradle, Maven).
 - **Dependency:** a library your code uses (JUnit, Jackson, Spring).
-- **Coordinates:** `group:artifact:version`, e.g. `org.junit.jupiter:junit-jupiter:5.10.0`.
+- **Coordinates:** `group:artifact:version`, e.g. `org.junit.jupiter:junit-jupiter:6.1.3`.
 - **Repository:** where libraries are downloaded from (**Maven Central**).
 - **Transitive dependencies:** your dependencies' dependencies are downloaded too; version conflicts can happen.
 - **Scopes/configurations:** needed for compiling, only at runtime, or only for tests (`testImplementation`).
