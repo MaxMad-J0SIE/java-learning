@@ -31,3 +31,7 @@ bin/
 
 ### IntelliJ project settings ###
 .idea/
+
+### Gradle files ###
+.gradle/
+build/
