@@ -472,3 +472,190 @@ false
 ```
 
 ---
+
+## §4.4 Harder Exercises – Testing Claude's Code (JUnit 6) – 2026-12-01
+
+**What it practices:** writing JUnit tests for code someone else wrote, edge cases (0, 1, negatives, empty array, uppercase, shift 0 / over 26), boundary testing (last valid input + first invalid one), `assertThrows`, comparing `double`s with a `delta`, `long` literals (`L` suffix), one rule per test method, and fixing silent overflow with `Math.addExact` / `multiplyExact`.
+
+**Methods tested:** `fibonacci`, `gcd`, `caesar`, `factorial`, `contains`, `reverseNumber`, `power` (code from the §4.4 sketches in JavaNote.md).
+
+**Bugs my tests found (5, all fixed, red → green):**
+- `fibonacci(-5)` returned `-5` instead of throwing → guard `n < 0` placed *before* `if (n < 2) return n`
+- `fibonacci(93)` overflowed silently → `Math.addExact(a, b)` in the loop (first tried a hard-coded `n >= 93` check)
+- `gcd(12, -18)` and `gcd(-12, -18)` returned `-6` (Java `%` keeps the sign of the left operand) → `Math.abs`
+- `factorial(21)` overflowed silently → `Math.multiplyExact`
+- `reverseNumber(1000000009)` overflowed silently → `Math.addExact(Math.multiplyExact(r, 10), n % 10)`
+
+**Lessons:**
+- Expected values come from math or the spec, **never** from running the code under test. Copying the output (`gcd → -6`, `0.0010000000000000002`) just locks the bug in.
+- A test method stops at the first failing assertion, so one failure hides the rest. Keep one rule per test (normal values / negative input / overflow), or use `assertAll`.
+- Overflow is tested in pairs: last valid input (`factorial(20)`, `fibonacci(92)`) with `assertEquals`, first invalid one (`21`, `93`) with `assertThrows`.
+- `double`: `assertEquals(expected, actual, delta)`, e.g. `1e-9`. Exact powers of 2 only pass by luck.
+- A whole-number literal is an `int`: `2432902008176640000` won't compile, `2432902008176640000L` does.
+- Name tests after the correct behaviour, not the failure: `shouldCalculateNegativeGCD`, not `shouldFailCalculateGCD`.
+- Overflow hides in new places: `Math.abs(Integer.MIN_VALUE)` is still `Integer.MIN_VALUE`, so `gcd(Integer.MIN_VALUE, 0)` is negative. `Math.absExact` throws instead. *(Still open.)*
+- A hard-coded `n >= 93` check works ("fail fast") but is a magic number that's only right for `long`. `Math.addExact` finds the limit by itself, so I switched to it.
+
+```java
+// Algorithms.java – §4.4 methods (after fixes)
+    public static long fibonacci(int n) {
+        if (n < 0) throw new IllegalArgumentException("n must be >= 0");
+        if (n < 2) return n;
+        long a = 0, b = 1;
+        for (int i = 2; i <= n; i++) { long t = Math.addExact(a, b); a = b; b = t; }
+        return b;
+    }
+
+    public static int gcd(int a, int b) {
+        return Math.abs(b == 0 ? a : gcd(b, a % b));
+    }
+
+    public static String caesar(String text, int shift) {
+        StringBuilder sb = new StringBuilder();
+        for (char c : text.toCharArray()) {
+            if (Character.isUpperCase(c)) sb.append((char) ('A' + (c - 'A' + shift % 26 + 26) % 26));
+            else if (Character.isLowerCase(c)) sb.append((char) ('a' + (c - 'a' + shift % 26 + 26) % 26));
+            else sb.append(c);
+        }
+        return sb.toString();
+    }
+
+    public static long factorial(int n) {
+        if (n < 0) throw new IllegalArgumentException("n < 0");
+        long r = 1;
+        for (int i = 2; i <= n; i++) r = Math.multiplyExact(r, i);
+        return r;
+    }
+
+    public static boolean contains(int[] arr, int value) {
+        for (int x : arr) if (x == value) return true;
+        return false;
+    }
+
+    public static int reverseNumber(int n) {
+        int r = 0;
+        while (n != 0) { r = Math.addExact(Math.multiplyExact(r, 10), n % 10); n /= 10; }
+        return r;
+    }
+
+    public static double power(double base, int exp) {
+        if (exp < 0) return 1 / power(base, -exp);
+        double r = 1;
+        for (int i = 0; i < exp; i++) r *= base;
+        return r;
+    }
+```
+
+```java
+// AlgorithmsTest.java – §4.4 tests
+    @Test
+    void shouldCalculateFibonacci() {
+        assertEquals(55, Algorithms.fibonacci(10));
+        assertEquals(1597, Algorithms.fibonacci(17));
+        assertEquals(6765, Algorithms.fibonacci(20));
+        assertEquals(1, Algorithms.fibonacci(1));
+        assertEquals(0, Algorithms.fibonacci(0));
+        assertEquals(7540113804746346429L, Algorithms.fibonacci(92));
+    }
+
+    @Test
+    void negativeNumberFibonacciException() {
+        assertThrows(IllegalArgumentException.class, () -> Algorithms.fibonacci(-5));
+    }
+
+    @Test
+    void overflowFibonacciException() {
+        assertThrows(ArithmeticException.class, () -> Algorithms.fibonacci(93));
+    }
+
+    @Test
+    void shouldCalculateGCD() {
+        assertEquals(6, Algorithms.gcd(12, 18));
+        assertEquals(12, Algorithms.gcd(48, 180));
+        assertEquals(24000, Algorithms.gcd(4824000, 1896000));
+        assertEquals(5, Algorithms.gcd(0, 5));
+        assertEquals(5, Algorithms.gcd(5, 0));
+    }
+
+    @Test
+    void shouldCalculateNegativeGCD() {
+        assertEquals(6, Algorithms.gcd(12, -18));
+        assertEquals(6, Algorithms.gcd(-12, -18));
+    }
+
+    @Test
+    void shouldCodeCaesar() {
+        assertEquals("khoor zruog", Algorithms.caesar("hello world", 3));
+        assertEquals("Khoor, Zruog!", Algorithms.caesar("Hello, World!", 3));
+        assertEquals("haahjr ha khdu", Algorithms.caesar("attack at dawn", 7));
+        assertEquals("frperg zrffntr", Algorithms.caesar("secret message", 13));
+        assertEquals("zab", Algorithms.caesar("abc", -1));
+        assertEquals("abc", Algorithms.caesar("xyz", 29));
+        assertEquals("abc", Algorithms.caesar("abc", 0));
+    }
+
+    @Test
+    void shouldCalculateFactorial() {
+        assertEquals(120, Algorithms.factorial(5));
+        assertEquals(3628800, Algorithms.factorial(10));
+        assertEquals(1, Algorithms.factorial(0));
+        assertEquals(2432902008176640000L, Algorithms.factorial(20));
+        assertEquals(1, Algorithms.factorial(1));
+
+    }
+
+    @Test
+    void shouldThrowFactorialException() {
+        assertThrows(ArithmeticException.class, () -> Algorithms.factorial(21));
+    }
+
+    @Test
+    void shouldThrowNegativeFactorialException() {
+        assertThrows(IllegalArgumentException.class, () -> Algorithms.factorial(-1));
+    }
+
+    @Test
+    void shouldContainInt() {
+        assertTrue(Algorithms.contains(new int[] {1, 2, 3}, 1));
+        assertTrue(Algorithms.contains(new int[] {1, 10, 3}, 10));
+        assertFalse(Algorithms.contains(new int[] {1, 2, 3}, 10));
+        assertFalse(Algorithms.contains(new int[] {}, 10));
+        assertTrue(Algorithms.contains(new int[] {1, 2, 3}, 3));
+        assertTrue(Algorithms.contains(new int[] {1, -2, 3}, -2));
+    }
+
+    @Test
+    void shouldReverseNumbers() {
+        assertEquals(321, Algorithms.reverseNumber(123));
+        assertEquals(9696,  Algorithms.reverseNumber(6969));
+        assertEquals(7312, Algorithms.reverseNumber(2137));
+        assertEquals(-45, Algorithms.reverseNumber(-54));
+        assertEquals(21, Algorithms.reverseNumber(120));
+        assertEquals(0, Algorithms.reverseNumber(0));
+        assertEquals(7, Algorithms.reverseNumber(7));
+    }
+
+    @Test
+    void shouldThrowReverseNumberException() {
+        assertThrows(ArithmeticException.class, () -> Algorithms.reverseNumber(1000000009));
+    }
+
+    @Test
+    void shouldMultiplyToPowerOfN() {
+        assertEquals(1048576, Algorithms.power(2, 20));
+        assertEquals(10000,  Algorithms.power(10, 4));
+        assertEquals(0.5, Algorithms.power(2, -1));
+        assertEquals(1.0, Algorithms.power(2, 0));
+        assertEquals(0.001, Algorithms.power(0.1, 3), 1e-9);
+        assertEquals(1, Algorithms.power(0, 0));
+        assertEquals(-8, Algorithms.power(-2, 3));
+    }
+```
+
+**Output:**
+```
+BUILD SUCCESSFUL
+18 tests completed, 0 failed
+```
+
+---
