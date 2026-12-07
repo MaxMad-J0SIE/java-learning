@@ -1,4 +1,5 @@
 import java.util.Arrays;
+import java.util.Locale;
 
 public class Main {
 //    1.1
@@ -15,6 +16,7 @@ public class Main {
 
 //    1.2
     static int min(int[] a) {
+        if (a == null || a.length == 0) throw new IllegalArgumentException("Array is empty");
         int minHolder = Integer.MAX_VALUE;
         for (int i : a) {
             if (i < minHolder) minHolder = i;
@@ -23,6 +25,7 @@ public class Main {
     }
 
     static int max(int[] a) {
+        if (a == null || a.length == 0) throw new IllegalArgumentException("Array is empty");
         int maxHolder = Integer.MIN_VALUE;
         for (int i : a) {
             if (i > maxHolder) maxHolder = i;
@@ -31,6 +34,7 @@ public class Main {
     }
 
     static double average(int[] a) {
+        if (a == null || a.length == 0) throw new IllegalArgumentException("Array is empty");
         int sum = 0;
         for (int i : a) sum += i;
         return (double) sum / a.length;
@@ -132,6 +136,9 @@ public class Main {
 
 //    1.6
     static int[][] multiplicationTable(int n) {
+        if (n < 0) {
+            throw new IllegalArgumentException("Array size cannot be negative");
+        }
         int[][] table = new int[n][n];
         for (int i = 0; i < n; i++) {
             for (int j = 0; j < n; j++) {
@@ -141,43 +148,59 @@ public class Main {
         return table;
     }
 
-    static void printTable(int[][] table) {
+    static String formatTable(int[][] table) {
+        StringBuilder sb = new StringBuilder();
         for (int i = 0; i < table.length; i++) {
-            StringBuilder sb = new StringBuilder();
             for (int j = 0; j < table[i].length; j++) {
                 sb.append(String.format("%4d", table[i][j]));
             }
-            System.out.println(sb.toString());
+            if (i != table.length - 1) {
+                sb.append("\n");
+            }
         }
+        return sb.toString();
+    }
+
+    static void printTable(String tableText) {
+        System.out.println(tableText);
     }
 
 //    1.7
-    static int secondLargest(int [] a) {
-        int largest = Integer.MIN_VALUE;
-        int secondLargest = Integer.MIN_VALUE;
-        for (int i = 0; i < a.length; i++) {
+    static int secondLargest(int[] a) {
+        if (a == null || a.length == 0) throw new IllegalArgumentException("Array is empty");
+        if (a.length == 1) throw new IllegalArgumentException("Array has only one element");
+        int largest = a[0];
+        int secondLargest = 0;
+        boolean foundSecond = false;
+        for (int i = 1; i < a.length; i++) {
             if (a[i] > largest) {
                 secondLargest = largest;
                 largest = a[i];
-            } else if (a[i] > secondLargest && a[i] < largest) {
+                foundSecond = true;
+            } else if (a[i] < largest && (!foundSecond || a[i] > secondLargest)) {
                 secondLargest = a[i];
+                foundSecond = true;
             }
         }
-
+        if (!foundSecond) throw new IllegalArgumentException("There is no second largest value");
         return secondLargest;
     }
 
 //    1.8
     static void rotateRight(int[] a, int n) {
         if (a == null || a.length == 0) {
-            return;
+            throw new IllegalArgumentException("Array is empty");
         }
-
-        n = n % a.length;
 
         if (n == 0) {
             return;
         }
+
+        if (n < 0) {
+            throw new IllegalArgumentException("Rotate value cannot be negative");
+        }
+
+        n = n % a.length;
 
         int holderInt;
         for (int i = 0; i < n; i++) {
@@ -191,8 +214,13 @@ public class Main {
 
 //    1.9
     static int[] spiral(int[][] m) {
-        if (m == null || m.length == 0) {
-            return new int[0];
+        if (m == null) throw new IllegalArgumentException("Array is empty");
+        if (m.length == 0) return new int[0];
+        for (int[] row : m) {
+            if (row == null || row.length == 0) throw new IllegalArgumentException("Array is not a matrix");
+            if (row.length != m[0].length) {
+                throw new IllegalArgumentException("Array is not a matrix");
+            }
         }
         int[] result = new int[m.length * m[0].length];
         int next = 0;
@@ -225,6 +253,27 @@ public class Main {
         return result;
     }
 
+//    factorial
+    public static long factorial(int n) {
+        if (n < 0) throw new IllegalArgumentException("n < 0: " + n);
+        long r = 1;
+        for (int i = 2; i <= n; i++) r = Math.multiplyExact(r, i);
+        return r;
+    }
+
+//    anagrams
+    static boolean checkForAnagrams(String a, String b) {
+        if (a == null || b == null)  throw new IllegalArgumentException("String cannot be null");
+        a = a.toLowerCase(Locale.ROOT).replaceAll("[^a-z]", "");
+        b = b.toLowerCase(Locale.ROOT).replaceAll("[^a-z]", "");
+        if (a.isEmpty() || b.isEmpty())  throw new IllegalArgumentException("String is empty");
+        char[] aLetters = a.toCharArray();
+        char[] bLetters = b.toCharArray();
+        Arrays.sort(aLetters);
+        Arrays.sort(bLetters);
+        return Arrays.equals(aLetters, bLetters);
+
+    }
 
     public static void main(String[] args) {
 //        1.1
@@ -261,7 +310,7 @@ public class Main {
 
         System.out.println();
 //        1.6
-        printTable(multiplicationTable(10));
+        printTable(formatTable(multiplicationTable(10)));
 
         System.out.println();
 //        1.7
